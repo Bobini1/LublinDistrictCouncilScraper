@@ -94,6 +94,43 @@ Disable-ScheduledTask -TaskName LublinDistrictCouncilNotifier
 
 Use only one scheduler for this bot/channel. Disable the GitHub workflow's automatic schedule when switching to this local task: separate schedulers do not share a lock and could race to create a post. Do not run the notifier manually while a scheduled run is active.
 
+### Linux systemd user timer
+
+Set up `.env` as above and run these commands from `~/LublinDistrictCouncilScraper`.
+Follow the Python setup for your distribution, then enable the timer.
+
+#### Linux
+
+With Python 3.11 or later and `venv` available, create a virtual environment and
+install the project dependencies.
+
+```shell
+python3 -m venv ~/.local/share/lublin-district-council-scraper/python
+~/.local/share/lublin-district-council-scraper/python/bin/python -m pip install -r requirements.txt
+```
+
+#### NixOS
+
+Build the Python environment defined in the flake and link it where the service
+expects it.
+
+```shell
+mkdir -p ~/.local/share/lublin-district-council-scraper
+nix build .#mattermost-python --out-link ~/.local/share/lublin-district-council-scraper/python
+```
+
+#### Enable the timer
+
+```shell
+mkdir -p ~/.config/systemd/user
+install -m 644 systemd/lublin-district-council-notifier.{service,timer} ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now lublin-district-council-notifier.timer
+```
+
+Check the timer with `systemctl --user list-timers lublin-district-council-notifier.timer`.
+Run results are written to `.logs/mattermost.log`.
+
 ### Alternative: GitHub Actions schedule
 
 The included workflow checks every four hours and has an additional Friday 18:00 schedule with `timezone: Europe/Warsaw`, so daylight saving changes are automatic. It can also be started manually. GitHub may delay scheduled jobs; the next run will catch up without creating another weekly post. See [GitHub's schedule documentation](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).

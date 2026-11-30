@@ -1,0 +1,13 @@
+[Unit]
+Description=Update the Lublin district council digest in Mattermost
+StartLimitIntervalSec=1h
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/LublinDistrictCouncilScraper
+ExecStart=%h/.local/share/lublin-district-council-scraper/python/bin/python run_mattermost_scheduled.py
+TimeoutStartSec=10min
+Restart=on-failure
+RestartSec=10min
+UMask=0077

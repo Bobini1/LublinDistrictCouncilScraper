@@ -16,6 +16,11 @@
         inherit system;
       };
     in {
+      packages.mattermost-python = pkgs.python311.withPackages (ps: with ps; [
+        beautifulsoup4
+        python-dotenv
+        requests
+      ]);
       devShells.default =
         pkgs.callPackage ./nix/shells/default.nix {};
       # For nix develop
